@@ -124,16 +124,15 @@ class GameScene extends Phaser.Scene {
     this.load.image('walk2', '/player/walk2.png');
   }
 
-  create() {
+    create() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.sword_equipped = false;
 
     this.player = this.physics.add.sprite(400, 100, 'idle');
     this.player.setScale(0.16);
     this.player.setCollideWorldBounds(true);
-    this.player.setBounce(0.1);
+    this.player.setBounce(0); // or setBounceX(0) if you want floor bounce
 
-    // 1. Create the walk animation once in create()
     this.anims.create({
       key: 'walk',
       frames: [
@@ -154,25 +153,28 @@ class GameScene extends Phaser.Scene {
     this.sword_equipped = this.input.activePointer.isDown;
     this.swordText.setText('Sword: ' + this.sword_equipped);
 
+    const onGround = this.player.body.blocked.down;
+
     if (this.cursors.left.isDown) {
-      this.player.x -= 3;
+      this.player.setVelocityX(-300);
       this.player.setFlipX(true);
-      this.player.anims.play('walk', true);
+      if (onGround) this.player.anims.play('walk', true);
     } else if (this.cursors.right.isDown) {
-      this.player.x += 3;
+      this.player.setVelocityX(300);
       this.player.setFlipX(false);
-      this.player.anims.play('walk', true);
+      if (onGround) this.player.anims.play('walk', true);
     } else {
+      this.player.setVelocityX(0);
       this.player.anims.stop();
       this.player.setTexture('idle');
     }
 
-    if (this.cursors.up.isDown && this.player.body.blocked.down === true) {
+    if (this.cursors.up.isDown && onGround) {
       this.player.setVelocityY(-400);
+      this.player.anims.stop();
     }
-
-
   }
+
 }
 
 
@@ -190,7 +192,8 @@ const config = {
         }
     },
     backgroundColor: '#ffffff',
-    scene: [GameScene, DialogueScene, LoadingScene, TitleScene]
+    scene: [TitleScene, DialogueScene, LoadingScene, GameScene]
+    // FOR TESTING: scene: [GameScene, DialogueScene, LoadingScene, TitleScene]
 };
 
 new Phaser.Game(config);
