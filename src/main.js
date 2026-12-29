@@ -104,17 +104,93 @@ class LoadingScene extends Phaser.Scene {
         this.load.image('loading', '/assets/loading.png');
     }
     create() {
-        this.add.image(400, 400, 'loading');
+        const ls = this.add.image(400, 400, 'loading');
+        ls.setScale(0.6);
+        this.time.delayedCall(4000, () => {
+            this.scene.start('GameScene');
+        });
+
     }
 }
+
+class GameScene extends Phaser.Scene {
+  constructor() {
+    super('GameScene');
+  }
+
+  preload() {
+    this.load.image('idle', '/player/idle.png');
+    this.load.image('walk1', '/player/walk1.png');
+    this.load.image('walk2', '/player/walk2.png');
+  }
+
+  create() {
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.sword_equipped = false;
+
+    this.player = this.physics.add.sprite(400, 100, 'idle');
+    this.player.setScale(0.16);
+    this.player.setCollideWorldBounds(true);
+    this.player.setBounce(0.1);
+
+    // 1. Create the walk animation once in create()
+    this.anims.create({
+      key: 'walk',
+      frames: [
+        { key: 'walk1' },
+        { key: 'walk2' }
+      ],
+      frameRate: 4,
+      repeat: -1
+    });
+
+    this.swordText = this.add.text(10, 10, 'Sword: false', {
+      fontSize: '20px',
+      fill: '#000000'
+    });
+  }
+
+  update() {
+    this.sword_equipped = this.input.activePointer.isDown;
+    this.swordText.setText('Sword: ' + this.sword_equipped);
+
+    if (this.cursors.left.isDown) {
+      this.player.x -= 3;
+      this.player.setFlipX(true);
+      this.player.anims.play('walk', true);
+    } else if (this.cursors.right.isDown) {
+      this.player.x += 3;
+      this.player.setFlipX(false);
+      this.player.anims.play('walk', true);
+    } else {
+      this.player.anims.stop();
+      this.player.setTexture('idle');
+    }
+
+    if (this.cursors.up.isDown && this.player.body.blocked.down === true) {
+      this.player.setVelocityY(-400);
+    }
+
+
+  }
+}
+
+
 
 const config = {
     type: Phaser.AUTO,
     width: 800,
     height: 800,
     pixelArt: true,
+    physics: {
+        default: 'arcade',
+        arcade: {
+            gravity: { y: 600 },
+            debug: true
+        }
+    },
     backgroundColor: '#ffffff',
-    scene: [TitleScene, DialogueScene, LoadingScene]
+    scene: [GameScene, DialogueScene, LoadingScene, TitleScene]
 };
 
 new Phaser.Game(config);
