@@ -229,7 +229,7 @@ class GameScene extends Phaser.Scene {
         this.sound.play('fight');
         this.sound.volume = 0.3;
         this.fightstarted = true;
-        this.addBlock(700, 650);
+        this.addBlock(700, 500);
         this.spawnEnemy('ghost');
 
         return;
