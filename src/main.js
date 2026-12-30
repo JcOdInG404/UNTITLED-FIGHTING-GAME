@@ -313,8 +313,7 @@ const config = {
         }
     },
     backgroundColor: '#546d8e',
-    // FOR TESTING: scene: [TitleScene, DialogueScene, LoadingScene, GameScene]
-    scene: [GameScene, DialogueScene, LoadingScene, TitleScene]
+    scene: [TitleScene, DialogueScene, LoadingScene, GameScene]
 };
 
 new Phaser.Game(config);
