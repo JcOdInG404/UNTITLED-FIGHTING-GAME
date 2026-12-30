@@ -138,12 +138,13 @@ class GameScene extends Phaser.Scene {
         this.load.image('l1bg', '/assets/l1bg.png');
         this.load.image('zombie', '/enemies/zombie.png')
         this.load.image('ghost', '/enemies/ghost.png')
-        this.load.audio('somethingfuckedup', '/audio/somethingfuckedup.wav')
+        this.load.audio('leadup', '/audio/leadup.mp3')
+        this.load.audio('fight', '/audio/fight.wav')
     }
 
     create() {
         this.sound.stopAll();
-        this.audio = this.sound.add('somethingfuckedup');
+        this.audio = this.sound.add('leadup');
         this.audio.play();
         const bg = this.add.image(400, 400, 'l1bg');
         bg.setScale(8);
@@ -167,7 +168,7 @@ class GameScene extends Phaser.Scene {
         this.createFloor(770);
 
         this.addBlock(200, 380);
-        this.addBlock(600, 320);
+        this.addBlock(600, 500);
         this.addBlock(400,400);
 
         this.physics.add.collider(this.player, this.platforms);
@@ -178,6 +179,7 @@ class GameScene extends Phaser.Scene {
         this.cwdialogue = [
             "Yo! I'm Chadwick and i'm running this little game.",
             "You gotta stay alive and kill all these monsters to win the fighting contest.",
+            "You can move around with your arrow keys and attack with your sword by clicking!",
             "READY!",
             "SET!",
             "GOOOOO!"
@@ -216,21 +218,37 @@ class GameScene extends Phaser.Scene {
     }
 
     nextChadwickDialogue() {
-        this.dialogueIndex++;
+    this.dialogueIndex++;
+    if (this.dialogueIndex >= this.cwdialogue.length) {
+        this.input.off('pointerdown', this.onDialogueClick);
+        this.cwd.destroy();
+        this.cwDialogueText.destroy();
+        this.canmove = true;
+        this.chadwick.destroy();
+        this.audio.stop();
+        this.sound.play('fight');
+        this.sound.volume = 0.3;
+        this.fightstarted = true;
+        this.addBlock(700, 650);
+        this.spawnEnemy('ghost');
 
-        if (this.dialogueIndex >= this.cwdialogue.length) {
-            this.input.off('pointerdown', this.onDialogueClick);
-            this.cwd.destroy();
-            this.cwDialogueText.destroy();
-            this.canmove = true;
-            this.chadwick.destroy();
-            return;
-        }
-
-        this.cwDialogueText.setText(
-            this.cwdialogue[this.dialogueIndex] + ' (click for next)'
-        );
+        return;
     }
+    this.cwDialogueText.setText(
+        this.cwdialogue[this.dialogueIndex] + ' (click for next)'
+    );
+}
+
+    createFloor(yPosition) {
+        const sample = this.addBlock(0, yPosition);
+        const blockWidth = sample.displayWidth;
+        sample.setX(blockWidth / 2);
+        sample.refreshBody();
+        for (let x = blockWidth * 1.5; x < 800 + blockWidth; x += blockWidth) {
+            this.addBlock(x, yPosition);
+        }
+    }
+
 
     addBlock(x, y) {
         const block = this.platforms.create(x, y, 'block');
@@ -239,17 +257,11 @@ class GameScene extends Phaser.Scene {
         return block;
     }
 
-    createFloor(yPosition) {
-        const sample = this.addBlock(0, yPosition);
-        const blockWidth = sample.displayWidth;
+    spawnEnemy(type) {
+        this.physics.add.existing(this.add.sprite(700, 600, type, 0.3));
 
-        sample.setX(blockWidth / 2);
-        sample.refreshBody();
-
-        for (let x = blockWidth * 1.5; x < 800 + blockWidth; x += blockWidth) {
-            this.addBlock(x, yPosition);
-        }
     }
+
 
     update() {
         this.sword_equipped = this.canmove && this.input.activePointer.isDown;
@@ -284,6 +296,7 @@ class GameScene extends Phaser.Scene {
             this.player.anims.stop();
             this.player.setTexture('idle');
         }
+
     }
 }
 
@@ -300,8 +313,8 @@ const config = {
         }
     },
     backgroundColor: '#546d8e',
-    scene: [TitleScene, DialogueScene, LoadingScene, GameScene]
-    // FOR TESTING: scene: [GameScene, DialogueScene, LoadingScene, TitleScene]
+    // FOR TESTING: scene: [TitleScene, DialogueScene, LoadingScene, GameScene]
+    scene: [GameScene, DialogueScene, LoadingScene, TitleScene]
 };
 
 new Phaser.Game(config);
